@@ -16,3 +16,5 @@ venv
 !/data/2024/.gitkeep
 /data/2025/*
 !/data/2025/.gitkeep
+/data/2026/*
+!/data/2026/.gitkeep
