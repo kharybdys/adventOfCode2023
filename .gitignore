@@ -2,6 +2,7 @@
 **/.pytest_cache_
 .idea
 venv
+.venv
 
 # Don't version control puzzle inputs, Advent of Code doesn't like that
 /data/vierkant/*
