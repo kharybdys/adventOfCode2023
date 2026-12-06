@@ -20,6 +20,9 @@ class Vertex:
             self.edges.append(new_edge)
             other_vertex.edges.append(~new_edge)
 
+    def remove(self, edge: "Edge"):
+        self.edges.remove(edge)
+
     def __repr__(self) -> str:
         return f"Vertex(id={self.ident}, coords={self.coords}, edges: {self.edges})"
 
@@ -41,6 +44,17 @@ class Edge:
 
     def between(self, v1: Vertex, v2: Vertex) -> bool:
         return (v1 == self.start_vertex and v2 == self.end_vertex) or (v1 == self.end_vertex and v2 == self.start_vertex)
+
+    def other_vertex(self, v1: Vertex) -> Vertex:
+        if v1 == self.start_vertex:
+            return self.end_vertex
+        if v1 == self.end_vertex:
+            return self.start_vertex
+        raise ValueError(f"Edge.other_vertex is expected to be called with an involved vertex, got {v1} for {self}")
+
+    def remove(self):
+        self.start_vertex.remove(self)
+        self.end_vertex.remove(~self)
 
     def __repr__(self) -> str:
         return f"Edge(start={self.start_vertex.ident}, end={self.end_vertex.ident}, weight={self.weight})"
@@ -69,8 +83,8 @@ class VertexPath:
 
 def print_graph(vertices: list[Vertex]):
     for vertex in vertices:
-        edge_info = ", ".join(f"{edge.start_vertex.ident if edge.end_vertex == vertex else edge.end_vertex.ident}: {edge.weight}" for edge in vertex.edges)
-        print(f"{vertex.ident}: {edge_info}")
+        edge_info = ", ".join(f"{edge.other_vertex(vertex).ident}: {edge.weight}" for edge in vertex.edges)
+        print(f"{vertex.ident} = {edge_info}")
 
 
 def find_all_paths(start_path: VertexPath, path_finished_function: Callable[[VertexPath], bool]) -> Generator[VertexPath, None, None]:
