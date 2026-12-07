@@ -103,7 +103,16 @@ def simplify_hints(hints: dict[str, list[Hint]]):
 
 
 @register_solver(year="2026", key="7", variation="b")
-def solve_b(puzzle_input: list[str], example: bool) -> None:
+def solve_b_smart(puzzle_input: list[str], example: bool) -> None:
+    hints = parse_input(puzzle_input)
+    simplify_hints(hints)
+    print(f"{hints=}")
+    shovel_hint = hints["X"][0]
+    calculate_coordinates("X", hints)
+    print(f"Solution is {shovel_hint.coords[0]},{shovel_hint.coords[1]}")
+
+
+def solve_b_brute(puzzle_input: list[str], example: bool) -> None:
     hints = parse_input(puzzle_input)
     simplify_hints(hints)
     x_hint = hints["X"][0]
