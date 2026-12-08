@@ -50,8 +50,8 @@ def solve_a(puzzle_input: list[str], example: bool) -> None:
     print(f"Solution is {solution}")
 
 
-@register_solver(year="2026", key="8", variation="b")
-def solve_b(puzzle_input: list[str], example: bool) -> None:
+def solve_b_naive(puzzle_input: list[str], example: bool) -> None:
+    """ Goes out of memory, needs about 14M steps """
     seed, password_start, password_length = validate_and_parse_input(puzzle_input)
     # Tweak for B:
     password_start += 100000000000000
@@ -61,4 +61,25 @@ def solve_b(puzzle_input: list[str], example: bool) -> None:
     password_iterator = construct_password_iterator(seed, password_end)
 
     solution = "".join(islice(password_iterator, password_start - 1, password_start + password_length - 1))
+    print(f"Solution is {solution}")
+
+
+def find_char_at_index(seed: str, i: int) -> chr:
+    while i > len(seed):
+        # Here, do the reverse calculation step
+        cutoff = calculate_final_cutoff_before(i)
+        i -= len(seed)
+    return seed[i]
+
+
+@register_solver(year="2026", key="8", variation="b")
+def solve_b(puzzle_input: list[str], example: bool) -> None:
+    seed, password_start, password_length = validate_and_parse_input(puzzle_input)
+    # Tweak for B:
+    password_start += 100000000000000
+    password_start -= 1  # Switch to 0 based
+
+    # New idea is to maintain an array with the indices of the answer, and repeatedly do the reverse calculation step,
+    # bringing the indices back to the original seed.
+    solution = "".join(find_char_at_index(seed, i) for i in range(password_start, password_start + password_length))
     print(f"Solution is {solution}")
