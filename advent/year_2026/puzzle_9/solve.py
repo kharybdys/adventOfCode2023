@@ -38,9 +38,7 @@ def calculate_grid_print_time(grid: Grid[Trace]) -> int:
     return solution
 
 
-@register_solver(year="2026", key="9", variation="a")
-def solve_a(puzzle_input: list[str], example: bool) -> None:
-    grid = Grid.from_lines(puzzle_input, Trace.from_char)
+def deduce_and_set_required_traces(grid: Grid[Trace]):
     repaired_traces = True
     while repaired_traces:
         repaired_traces = False
@@ -64,14 +62,32 @@ def solve_a(puzzle_input: list[str], example: bool) -> None:
                         grid.set_value_at(x, y, new_trace)
                         repaired_traces = True
 
+
+@register_solver(year="2026", key="9", variation="a")
+def solve_a(puzzle_input: list[str], example: bool) -> None:
+    grid = Grid.from_lines(puzzle_input, Trace.from_char)
+
+    deduce_and_set_required_traces(grid)
+
     print("Repaired grid:")
     grid.print_grid(lambda t: t.str_repr)
 
     print(f"Solution is {calculate_grid_print_time(grid)}")
 
 
+def determine_closed_loop(grid: Grid[Trace]):
+    # How?
+    ...
+
+
 @register_solver(year="2026", key="9", variation="b")
 def solve_b(puzzle_input: list[str], example: bool) -> None:
     grid = Grid.from_lines(puzzle_input, Trace.from_char)
+
+    deduce_and_set_required_traces(grid)
+
+    determine_closed_loop(grid)
+    print("Repaired grid:")
+    grid.print_grid(lambda t: t.str_repr)
 
     print(f"Solution is {calculate_grid_print_time(grid)}")
