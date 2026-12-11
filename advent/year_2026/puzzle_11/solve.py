@@ -1,8 +1,8 @@
 from collections import defaultdict
-from collections.abc import Iterable, Generator
+from collections.abc import Iterable
 
 from advent.registry import register_solver
-from advent.utils.range import Range
+from advent.utils.range import Range, consolidate
 from advent.year_2026.puzzle_11.instructions import Instruction, parse_instructions
 
 
@@ -20,18 +20,6 @@ def solve_a(puzzle_input: list[str], example: bool) -> None:
     print(f"Solution is {solution}")
 
 
-def process_possible_range(start: int, ranges: list[Range]) -> tuple[int, int]:
-    return start, max(r.stop for r in ranges)
-
-
-def consolidate(possible_ranges: dict[int, list[Range]]) -> Generator[Range, None, None]:
-    while possible_ranges:
-        start, stop = process_possible_range(*possible_ranges.popitem())
-        while stop in possible_ranges:
-            stop = max(r.stop for r in possible_ranges.pop(stop))
-        yield Range(start, stop)
-
-
 @register_solver(year="2026", key="11", variation="b")
 def solve_b_smart(puzzle_input: list[str], example: bool) -> None:
     instructions = list(reversed(list(parse_instructions(puzzle_input))))
@@ -44,6 +32,6 @@ def solve_b_smart(puzzle_input: list[str], example: bool) -> None:
             for new_range in instruction.reverse_calculate(r):
                 new_possible_ranges[new_range.start].append(new_range)
 
-        possible_ranges = list(consolidate(new_possible_ranges))
+        possible_ranges = list(consolidate(new_possible_ranges, start_range))
 
     print(f"Solution is {sum(r1.size for r1 in possible_ranges)}")
