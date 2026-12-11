@@ -1,6 +1,7 @@
 import re
 from collections import deque
 from collections.abc import Generator
+from functools import cache
 from itertools import islice, count
 from math import sqrt, ceil
 
@@ -31,7 +32,6 @@ def construct_password_iterator(seed: str, ends_at: int) -> Generator[chr, None,
     steps_needed = ceil(sqrt(2 * (ends_at - len(seed))))
     print(f"{steps_needed=}")
     for pattern_length in range(1, steps_needed):
-        print(f"Performing for {pattern_length}")
         for c in reversed(list(islice(password, 0, pattern_length))):
             password.append(c)
         yield password.popleft()
@@ -64,11 +64,27 @@ def solve_b_naive(puzzle_input: list[str], example: bool) -> None:
     print(f"Solution is {solution}")
 
 
+@cache
+def calculate_indices_for_step(seed: str, step: int) -> tuple[int, int]:
+    if step < 1:
+        raise ValueError(f"Step needs to be 1 or higher, got {step}")
+    if step == 1:
+        return len(seed), len(seed) + 1
+
+    result = len(seed) + ((step * (step - 1)) // 2)
+    return result, result + step
+
+
 def find_char_at_index(seed: str, i: int) -> chr:
-    while i > len(seed):
-        # Here, do the reverse calculation step
-        cutoff = calculate_final_cutoff_before(i)
-        i -= len(seed)
+    seed_length = len(seed)
+    while i >= seed_length:
+        # Guaranteed to be too high
+        steps_needed = int(sqrt(2 * (i - seed_length))) + 1
+        start_point, end_point = calculate_indices_for_step(seed, steps_needed)
+        while start_point > i:
+            steps_needed -= 1
+            start_point, end_point = calculate_indices_for_step(seed, steps_needed)
+        i = (steps_needed - 1) + (end_point - i - 1)
     return seed[i]
 
 
